@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#b50019" />
+    <meta name="description" content="استوری‌ساز قیمت روز میراث پروتئین - PWA برای تولید خودکار استوری محصولات مرغ، گوشت و تخفیفات" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="favicon.png" />
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>استوری‌ساز میراث پروتئین</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">PWA استوری‌ساز</p>
+          <h1>استوری‌ساز قیمت روز میراث پروتئین</h1>
+          <p class="hero-copy">
+            قالب خام را از قبل داخل پروژه گذاشتم. فقط آیتم‌ها و قیمت‌ها را وارد کن، پیش‌نمایش بگیر و خروجی PNG یا JPG دانلود کن.
+          </p>
+        </div>
+        <div class="hero-badges">
+          <span>نصب روی گوشی</span>
+          <span>بدون سرور</span>
+          <span>تقسیم خودکار صفحات</span>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel controls-panel">
+          <div class="section-title-row">
+            <h2>تنظیمات</h2>
+            <button id="resetAllBtn" class="button button-ghost button-small">بازنشانی</button>
+          </div>
+
+          <div class="template-switcher" id="templateSwitcher"></div>
+
+          <div class="field-group compact-grid">
+            <label>
+              <span>فرمت خروجی</span>
+              <select id="exportFormat">
+                <option value="png">PNG</option>
+                <option value="jpeg">JPG</option>
+              </select>
+            </label>
+            <label>
+              <span>نام فایل</span>
+              <input id="filePrefix" type="text" placeholder="مثال: morgh-emrooz" />
+            </label>
+          </div>
+
+          <div class="note-box">
+            اگر تعداد محصولات از ظرفیت یک صفحه بیشتر شود، برنامه خودش صفحه دوم و سوم می‌سازد و برای هر صفحه فایل جداگانه دانلود می‌شود.
+          </div>
+
+          <div id="templateFormContainer"></div>
+
+          <div class="toolbar sticky-toolbar">
+            <button id="renderBtn" class="button button-primary">ساخت پیش‌نمایش</button>
+            <button id="downloadAllBtn" class="button button-secondary">دانلود همه صفحات</button>
+          </div>
+        </section>
+
+        <section class="panel preview-panel">
+          <div class="section-title-row">
+            <div>
+              <h2>پیش‌نمایش</h2>
+              <p id="pageInfo" class="muted small-text">هنوز پیش‌نمایشی ساخته نشده است.</p>
+            </div>
+            <div class="toolbar mini-toolbar">
+              <button id="fillSampleBtn" class="button button-ghost button-small">بارگذاری نمونه</button>
+            </div>
+          </div>
+
+          <div id="previewGrid" class="preview-grid empty-state">
+            <div class="empty-card">
+              <strong>آماده برای ساخت استوری</strong>
+              <p>قالب موردنظر را انتخاب کن، آیتم‌ها را وارد کن و روی «ساخت پیش‌نمایش» بزن.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="rowActionsTemplate">
+      <div class="row-actions-inline">
+        <button type="button" class="icon-button move-up" title="بالا">↑</button>
+        <button type="button" class="icon-button move-down" title="پایین">↓</button>
+        <button type="button" class="icon-button danger remove-row" title="حذف">×</button>
+      </div>
+    </template>
+
+    <script type="module" src="app/main.js"></script>
+  </body>
+</html>
