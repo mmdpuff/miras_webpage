@@ -121,6 +121,13 @@ function buildValidityFields(templateState) {
   const fieldset = document.createElement('fieldset');
   fieldset.innerHTML = `
     <legend>اعتبار قیمت‌ها</legend>
+    <div class="field-group">
+      <label>
+        <span>متن یا تاریخ تکی (پیشنهادی)</span>
+        <input data-field="validitySingle" type="text" value="${escapeHtml(templateState.validitySingle || '')}" placeholder="مثلاً 1405/09/07 یا فقط تا امروز مهلت هست" />
+      </label>
+      <div class="capacity-text">اگر این فیلد را پر کنی، اولویت با همین است. اگر تاریخِ تکی بنویسی، متن «اعتبار قیمت ها: تا ...» خودکار ساخته می‌شود.</div>
+    </div>
     <div class="field-group compact-grid">
       <label>
         <span>از تاریخ</span>

@@ -103,6 +103,42 @@ function drawLine(ctx, x1, y1, x2, y2, color = 'rgba(0,0,0,0.1)', width = 1) {
   ctx.stroke();
 }
 
+function drawValidityBadge(ctx, validityConfig, text) {
+  if (!text) return;
+  const fontSize = fitText(ctx, text, {
+    maxWidth: validityConfig.maxWidth,
+    startSize: validityConfig.fontSize,
+    minSize: Math.max(18, validityConfig.fontSize - 8),
+    fontFamily: 'Vazirmatn',
+    weight: 700,
+  });
+  setTextStyle(ctx, { fontSize, fontFamily: 'Vazirmatn', weight: 700, color: '#1a1717', align: 'center' });
+  const metrics = ctx.measureText(text);
+  const textWidth = metrics.width;
+  const boxWidth = Math.max(validityConfig.minWidth || 0, Math.min(validityConfig.maxWidth, textWidth + (validityConfig.boxPaddingX || 24) * 2));
+  const approxHeight = fontSize + (validityConfig.boxPaddingY || 12) * 2;
+  const boxHeight = Math.max(54, approxHeight);
+  const x = validityConfig.x - boxWidth / 2;
+  const y = validityConfig.y - boxHeight / 2;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.06)';
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 4;
+  fillRoundRect(ctx, x, y, boxWidth, boxHeight, validityConfig.radius || 18, validityConfig.bgColor || '#e9dfd2');
+  ctx.restore();
+  strokeRoundRect(ctx, x, y, boxWidth, boxHeight, validityConfig.radius || 18, validityConfig.borderColor || 'rgba(255,255,255,0.9)', 2);
+
+  drawCenteredText(ctx, text, validityConfig.x, validityConfig.y + 1, {
+    fontSize,
+    fontFamily: 'Vazirmatn',
+    weight: 700,
+    color: '#1a1717',
+    maxWidth: boxWidth - 16,
+    minSize: Math.max(18, fontSize - 6),
+  });
+}
+
 function createCanvas() {
   const canvas = document.createElement('canvas');
   canvas.width = CANVAS_SIZE.width;
@@ -112,31 +148,25 @@ function createCanvas() {
 
 function drawMeatPage(ctx, config, background, data, items) {
   ctx.drawImage(background, 0, 0, CANVAS_SIZE.width, CANVAS_SIZE.height);
-  const validityText = buildValidityText(data.validFrom, data.validTo, data.customValidityText);
-  drawCenteredText(ctx, validityText, config.validity.x, config.validity.y, {
-    fontSize: config.validity.fontSize,
-    fontFamily: 'Vazirmatn',
-    weight: 700,
-    color: '#1a1717',
-    maxWidth: config.validity.maxWidth,
-  });
+  const validityText = buildValidityText(data.validFrom, data.validTo, data.customValidityText, data.validitySingle);
+  drawValidityBadge(ctx, config.validity, validityText);
 
   items.forEach((item, index) => {
     const centerY = config.rows.startY + index * config.rows.rowHeight;
     drawRightText(ctx, item.name?.trim() || '-', config.rows.productX, centerY, {
-      fontSize: 26,
+      fontSize: Math.round(config.rows.productPt * config.rows.productPxPerPt),
       fontFamily: 'Vazirmatn',
-      weight: 800,
+      weight: 900,
       color: '#0f0f0f',
       maxWidth: 290,
       minSize: 20,
     });
     drawCenteredText(ctx, formatPrice(item.price) || '-', config.rows.priceX, centerY, {
-      fontSize: 28,
+      fontSize: Math.round(config.rows.pricePt * config.rows.pricePxPerPt),
       fontFamily: 'IRANSansFaNum',
       weight: 700,
       color: '#b1081e',
-      maxWidth: 230,
+      maxWidth: 290,
       minSize: 20,
     });
     drawLine(ctx, config.rows.dividerX, centerY - 22, config.rows.dividerX, centerY + 20, 'rgba(0,0,0,0.09)', 2);
@@ -144,19 +174,29 @@ function drawMeatPage(ctx, config, background, data, items) {
   });
 }
 
-function drawChickenRow(ctx, x, y, width, height, radius, priceWidth, item) {
+function drawChickenRow(ctx, rows, y, item) {
+  const { x, width, rowHeight: height, radius, priceWidth } = rows;
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,0.08)';
   ctx.shadowBlur = 10;
   ctx.shadowOffsetY = 4;
-  fillRoundRect(ctx, x, y, width, height, radius, '#e9dfd9');
+  fillRoundRect(ctx, x, y, width, height, radius, '#f7ebe4');
   ctx.restore();
 
-  fillRoundRect(ctx, x, y, priceWidth, height, radius, '#b2081e');
+  // فقط گوشه‌های بیرونی گرد باشند، مرز دو ستون صاف بماند.
+  ctx.save();
+  roundRectPath(ctx, x, y, width, height, radius);
+  ctx.clip();
+  const red = ctx.createLinearGradient(0, y, 0, y + height);
+  red.addColorStop(0, '#b90820');
+  red.addColorStop(1, '#940b17');
+  ctx.fillStyle = red;
+  ctx.fillRect(x, y, priceWidth, height);
+  ctx.restore();
   strokeRoundRect(ctx, x, y, width, height, radius, 'rgba(255,255,255,0.95)', 3);
 
   drawCenteredText(ctx, formatPrice(item.price) || '-', x + priceWidth / 2, y + height / 2 + 1, {
-    fontSize: 30,
+    fontSize: Math.round(rows.pricePt * rows.pricePxPerPt),
     fontFamily: 'IRANSansFaNum',
     weight: 700,
     color: '#ffffff',
@@ -165,9 +205,9 @@ function drawChickenRow(ctx, x, y, width, height, radius, priceWidth, item) {
   });
 
   drawCenteredText(ctx, item.name?.trim() || '-', x + priceWidth + (width - priceWidth) / 2, y + height / 2 + 1, {
-    fontSize: 31,
+    fontSize: Math.round(rows.productPt * rows.productPxPerPt),
     fontFamily: 'Vazirmatn',
-    weight: 800,
+    weight: 900,
     color: '#101010',
     maxWidth: width - priceWidth - 24,
     minSize: 19,
@@ -176,18 +216,12 @@ function drawChickenRow(ctx, x, y, width, height, radius, priceWidth, item) {
 
 function drawChickenPage(ctx, config, background, data, items) {
   ctx.drawImage(background, 0, 0, CANVAS_SIZE.width, CANVAS_SIZE.height);
-  const validityText = buildValidityText(data.validFrom, data.validTo, data.customValidityText);
-  drawCenteredText(ctx, validityText, config.validity.x, config.validity.y, {
-    fontSize: config.validity.fontSize,
-    fontFamily: 'Vazirmatn',
-    weight: 700,
-    color: '#1a1717',
-    maxWidth: config.validity.maxWidth,
-  });
+  const validityText = buildValidityText(data.validFrom, data.validTo, data.customValidityText, data.validitySingle);
+  drawValidityBadge(ctx, config.validity, validityText);
 
   items.forEach((item, index) => {
     const rowY = config.rows.startY + index * (config.rows.rowHeight + config.rows.gap);
-    drawChickenRow(ctx, config.rows.x, rowY, config.rows.width, config.rows.rowHeight, config.rows.radius, config.rows.priceWidth, item);
+    drawChickenRow(ctx, config.rows, rowY, item);
   });
 }
 
@@ -300,6 +334,15 @@ async function drawDiscountPage(ctx, config, background, data, items) {
 }
 
 export async function renderTemplatePages(templateId, data) {
+  // Canvas باید پیش از رسم منتظر بارگذاری فونت‌های اختصاصی بماند.
+  if (document.fonts) {
+    await Promise.all([
+      document.fonts.load('900 49px Vazirmatn', 'سینه'),
+      document.fonts.load('700 35px Vazirmatn', 'اعتبار قیمت'),
+      document.fonts.load('700 58px IRANSansFaNum', '۱۲۳۴۵۶۷۸۹۰'),
+      document.fonts.load('500 23px IRANSansFaNum', '۱۲۳۴۵۶۷۸۹۰'),
+    ]);
+  }
   const config = TEMPLATE_CONFIG[templateId];
   const background = await loadImage(config.background);
   const items = Array.isArray(data.items) ? data.items.filter((item) => Object.values(item).some((v) => String(v || '').trim())) : [];

@@ -27,7 +27,14 @@ export function formatPrice(input) {
   return toPersianDigits(Number(cleaned).toLocaleString('en-US'));
 }
 
-export function buildValidityText(validFrom, validTo, customText = '') {
+export function buildValidityText(validFrom, validTo, customText = '', singleValue = '') {
+  const single = String(singleValue || '').trim();
+  if (single) {
+    const normalizedSingle = normalizeDigits(single);
+    const dateLike = /^[\d\/\-\.\s]+$/.test(normalizedSingle);
+    if (dateLike) return `اعتبار قیمت ها: تا ${toPersianDigits(normalizedSingle)}`;
+    return single;
+  }
   if (customText?.trim()) return customText.trim();
   if (validFrom && validTo) {
     return `اعتبار قیمت ها: ${toPersianDigits(validFrom)} تا ${toPersianDigits(validTo)}`;

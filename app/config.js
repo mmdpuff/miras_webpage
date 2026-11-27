@@ -1,4 +1,4 @@
-export const APP_STORAGE_KEY = 'mirat-protein-story-maker-v1';
+export const APP_STORAGE_KEY = 'mirat-protein-story-maker-v2';
 
 export const CANVAS_SIZE = {
   width: 864,
@@ -16,14 +16,19 @@ export const TEMPLATE_CONFIG = {
     pageSize: 9,
     background: 'assets/templates/meat-blank.jpg',
     titleInBackground: true,
-    validity: { x: 432, y: 393, maxWidth: 620, fontSize: 30 },
+    validity: { x: 432, y: 392, maxWidth: 620, fontSize: 30, boxPaddingX: 26, boxPaddingY: 13, minWidth: 290, radius: 18, bgColor: '#e9dfd2', borderColor: 'rgba(255,255,255,0.95)' },
     rows: {
-      startY: 578,
-      rowHeight: 62,
+      // اندازه‌های فتوشاپ (pt) و ضریب تبدیل به پیکسل در تصویر فعلی
+      productPt: 10,
+      pricePt: 11,
+      productPxPerPt: 3.5,
+      pricePxPerPt: 4.55,
+      startY: 568,
+      rowHeight: 63,
       dividerX: 434,
       dividerHeight: 42,
-      productX: 736,
-      priceX: 285,
+      productX: 711,
+      priceX: 232,
       lineStartX: 70,
       lineEndX: 794,
     },
@@ -36,10 +41,15 @@ export const TEMPLATE_CONFIG = {
     pageSize: 4,
     background: 'assets/templates/chicken-blank.jpg',
     titleInBackground: true,
-    validity: { x: 432, y: 393, maxWidth: 620, fontSize: 30 },
+    validity: { x: 432, y: 429, maxWidth: 620, fontSize: 33, boxPaddingX: 26, boxPaddingY: 13, minWidth: 290, radius: 18, bgColor: '#e9dfd2', borderColor: 'rgba(255,255,255,0.95)' },
     rows: {
-      startY: 547,
-      rowHeight: 105,
+      // اندازه‌های فتوشاپ (pt) و ضریب تبدیل به پیکسل در تصویر فعلی
+      productPt: 14,
+      pricePt: 14,
+      productPxPerPt: 3.5,
+      pricePxPerPt: 4.15,
+      startY: 512,
+      rowHeight: 94,
       gap: 16,
       x: 62,
       width: 740,
@@ -79,6 +89,7 @@ export const TEMPLATE_ORDER = ['meat', 'chicken', 'discounts'];
 
 export const SAMPLE_DATA = {
   meat: {
+    validitySingle: '',
     validFrom: '1405/09/05',
     validTo: '1405/09/07',
     customValidityText: '',
@@ -96,6 +107,7 @@ export const SAMPLE_DATA = {
     ],
   },
   chicken: {
+    validitySingle: '',
     validFrom: '1405/09/05',
     validTo: '1405/09/07',
     customValidityText: '',
@@ -123,12 +135,14 @@ export const DEFAULT_STATE = {
   exportFormat: 'png',
   filePrefix: '',
   meat: {
+    validitySingle: '',
     validFrom: '',
     validTo: '',
     customValidityText: '',
     items: [{ name: '', price: '' }],
   },
   chicken: {
+    validitySingle: '',
     validFrom: '',
     validTo: '',
     customValidityText: '',
