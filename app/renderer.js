@@ -267,7 +267,7 @@ async function getIcon(src) {
 async function drawDiscountPage(ctx, config, background, data, items) {
   ctx.drawImage(background, 0, 0, CANVAS_SIZE.width, CANVAS_SIZE.height);
 
-  drawCenteredText(ctx, data.title || 'تخفیف ویژه تا روز شنبه', config.bannerTitle.x, config.bannerTitle.y, {
+  drawCenteredText(ctx, data.title || '', config.bannerTitle.x, config.bannerTitle.y, {
     fontSize: config.bannerTitle.fontSize,
     fontFamily: 'Vazirmatn',
     weight: 900,
