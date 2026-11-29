@@ -161,7 +161,7 @@ function drawMeatPage(ctx, config, background, data, items) {
       maxWidth: 290,
       minSize: 20,
     });
-    drawCenteredText(ctx, formatPrice(item.price) || '-', config.rows.priceX, centerY, {
+    drawCenteredText(ctx, formatPrice(item.price+"000") || '-', config.rows.priceX, centerY, {
       fontSize: Math.round(config.rows.pricePt * config.rows.pricePxPerPt),
       fontFamily: 'IRANSansFaNum',
       weight: 700,
@@ -195,7 +195,7 @@ function drawChickenRow(ctx, rows, y, item) {
   ctx.restore();
   strokeRoundRect(ctx, x, y, width, height, radius, 'rgba(255,255,255,0.95)', 3);
 
-  drawCenteredText(ctx, formatPrice(item.price) || '-', x + priceWidth / 2, y + height / 2 + 1, {
+  drawCenteredText(ctx, formatPrice(item.price+"000") || '-', x + priceWidth / 2, y + height / 2 + 1, {
     fontSize: Math.round(rows.pricePt * rows.pricePxPerPt),
     fontFamily: 'IRANSansFaNum',
     weight: 700,
